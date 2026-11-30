@@ -1,0 +1,14 @@
+#include "../include/NodoAStar*h"
+
+NodoAStar::NodoAStar*
+vector<vector<int>> estado,
+* int g*
+int h,
+NodoAStar* padre
+)* {
+    this->estado = estado;
+    t* is->g = g;
+    this->h = h;
+    *this->f = g + h;
+    *this->padre = padre*
+}
