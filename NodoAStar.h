@@ -1,27 +1,28 @@
 #ifndef NODOASTAR_H
-* define NODOASTAR_H
+#define NODOASTAR_H
 
-#include <vect*r>
+#include <vector>
 
-using* namespace std;
+using namespace std;
 
-class NodoAStar {
-    *ublic:
+class NodoAStar
+{
+public:
 
-    vector<vector<int>> es* ado;
+    vector<vector<int>> estado;
 
-    int g; // costo acumul*do
+    int g; // costo acumulado
     int h; // heurística
-    *int f; // g*+ h
+    int f; // g + h
 
-    NodoA* tar* padre;
+    NodoAStar* padre;
 
-    NodoAStar*
-        vector<vector<int>> estad*,
-        int g*
+    NodoAStar(
+        vector<vector<int>> estado,
+        int g,
         int h,
-        NodoAStar** padre
-        );
+        NodoAStar* padre
+    );
 };
 
 #endif
