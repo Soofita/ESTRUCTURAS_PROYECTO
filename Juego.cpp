@@ -3,7 +3,11 @@
 
 using namespace std;
 
-//menu principal
+Juego::Juego()
+{
+    movimientos = 0;
+}
+
 void Juego::menuPrincipal()
 {
     int opcion;
@@ -11,7 +15,9 @@ void Juego::menuPrincipal()
     do
     {
         cout << "\n";
-        cout << "===== 8 PUZZLE =====\n";
+        cout << "=====================\n";
+        cout << "      8 PUZZLE\n";
+        cout << "=====================\n";
         cout << "1. Modo Manual\n";
         cout << "2. Salir\n";
         cout << "Seleccione: ";
@@ -25,37 +31,104 @@ void Juego::menuPrincipal()
                 break;
 
             case 2:
-                cout << "Hasta luego\n";
+                cout << "\nHasta luego.\n";
                 break;
 
             default:
-                cout << "Opcion invalida\n";
+                cout << "\nOpcion invalida.\n";
         }
 
     }while(opcion != 2);
 }
 
-//modo manual
 void Juego::modoManual()
 {
-    int ficha;
+    int opcion;
 
-    while(true)
+    do
     {
+        cout << "\n";
+        cout << "=====================\n";
+        cout << "    MODO MANUAL\n";
+        cout << "=====================\n";
+
+        cout << "Movimientos: "
+             << movimientos
+             << "\n";
+
         puzzle.mostrar();
 
-        cout << "Mover ficha (0 para salir): ";
-        cin >> ficha;
+        cout << "1. Nuevo juego facil\n";
+        cout << "2. Nuevo juego dificil\n";
+        cout << "3. Mover ficha\n";
+        cout << "4. Regresar\n";
+        cout << "Seleccione: ";
 
-        if(ficha == 0)
+        cin >> opcion;
+
+        switch(opcion)
         {
-            break;
+            case 1:
+            {
+                puzzle = EstadoPuzzle();
+
+                puzzle.mezclar(15);
+
+                movimientos = 0;
+
+                break;
+            }
+
+            case 2:
+            {
+                puzzle = EstadoPuzzle();
+
+                puzzle.mezclar(60);
+
+                movimientos = 0;
+
+                break;
+            }
+
+            case 3:
+            {
+                int ficha;
+
+                cout << "Ingrese la ficha a mover: ";
+                cin >> ficha;
+
+                if(puzzle.moverFicha(ficha))
+                {
+                    movimientos++;
+
+                    if(puzzle.esMeta())
+                    {
+                        puzzle.mostrar();
+
+                        cout << "\n";
+                        cout << "************************\n";
+                        cout << "     FELICIDADES\n";
+                        cout << "************************\n";
+                        cout << "Has resuelto el puzzle.\n";
+                        cout << "Movimientos realizados: "
+                             << movimientos
+                             << endl;
+                    }
+                }
+                else
+                {
+                    cout << "\nMovimiento invalido.\n";
+                }
+
+                break;
+            }
+
+            case 4:
+                break;
+
+            default:
+                cout << "\nOpcion invalida.\n";
         }
 
-        if(!puzzle.moverFicha(ficha))
-        {
-            cout << "Movimiento invalido\n";
-        }
-    }
+    }while(opcion != 4);
 }
-

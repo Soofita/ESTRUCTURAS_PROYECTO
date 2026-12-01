@@ -1,10 +1,12 @@
 #include "EstadoPuzzle.h"
 #include <iostream>
 #include <cmath>
+#include <ctime>
+#include <cstdlib>
+#include <algorithm>
+
 using namespace std;
 
-
-// Constructor
 EstadoPuzzle::EstadoPuzzle()
 {
     tablero =
@@ -15,16 +17,12 @@ EstadoPuzzle::EstadoPuzzle()
     };
 }
 
-EstadoPuzzle puzzle;
-
-//mostrar tablero
 void EstadoPuzzle::mostrar()
 {
     cout << "\n";
-
-    for(int i=0;i<3;i++)
+    for(int i = 0; i < 3; i++)
     {
-        for(int j=0;j<3;j++)
+        for(int j = 0; j < 3; j++)
         {
             if(tablero[i][j] == 0)
                 cout << "_ ";
@@ -38,12 +36,11 @@ void EstadoPuzzle::mostrar()
     cout << endl;
 }
 
-//encontrar espacio vacío
 pair<int,int> EstadoPuzzle::encontrarVacio()
 {
-    for(int i=0;i<3;i++)
+    for(int i = 0; i < 3; i++)
     {
-        for(int j=0;j<3;j++)
+        for(int j = 0; j < 3; j++)
         {
             if(tablero[i][j] == 0)
             {
@@ -51,11 +48,9 @@ pair<int,int> EstadoPuzzle::encontrarVacio()
             }
         }
     }
-
     return {-1,-1};
 }
 
-//validar posicion
 bool EstadoPuzzle::esValido(int fila, int columna)
 {
     return fila >= 0 &&
@@ -64,7 +59,6 @@ bool EstadoPuzzle::esValido(int fila, int columna)
            columna < 3;
 }
 
-//mover ficha
 bool EstadoPuzzle::moverFicha(int numero)
 {
     pair<int,int> vacio = encontrarVacio();
@@ -72,9 +66,9 @@ bool EstadoPuzzle::moverFicha(int numero)
     int filaVacia = vacio.first;
     int columnaVacia = vacio.second;
 
-    for(int i=0;i<3;i++)
+    for(int i = 0; i < 3; i++)
     {
-        for(int j=0;j<3;j++)
+        for(int j = 0; j < 3; j++)
         {
             if(tablero[i][j] == numero)
             {
@@ -96,4 +90,44 @@ bool EstadoPuzzle::moverFicha(int numero)
     }
 
     return false;
+}
+
+int EstadoPuzzle::obtenerFicha(int fila, int columna)
+{
+    return tablero[fila][columna];
+}
+
+void EstadoPuzzle::mezclar(int movimientos)
+{
+
+    for(int k = 0; k < movimientos; k++)
+    {
+        pair<int,int> vacio = encontrarVacio();
+
+        int fila = vacio.first;
+        int columna = vacio.second;
+
+        vector<int> opciones;
+
+        if(esValido(fila - 1, columna))
+            opciones.push_back(tablero[fila - 1][columna]);
+
+        if(esValido(fila + 1, columna))
+            opciones.push_back(tablero[fila + 1][columna]);
+
+        if(esValido(fila, columna - 1))
+            opciones.push_back(tablero[fila][columna - 1]);
+
+        if(esValido(fila, columna + 1))
+            opciones.push_back(tablero[fila][columna + 1]);
+
+        int indice = rand() % opciones.size();
+
+        moverFicha(opciones[indice]);
+    }
+}
+
+bool EstadoPuzzle::esMeta()
+{
+    return tablero == objetivo;
 }

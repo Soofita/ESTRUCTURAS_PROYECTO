@@ -12,8 +12,16 @@ private:
 
     vector<vector<int>> tablero;
 
+     vector<vector<int>> objetivo =
+    {
+        {1,2,3},
+        {4,5,6},
+        {7,8,0}
+    };
+
 public:
 
+   
     EstadoPuzzle();
 
     void mostrar();
@@ -23,6 +31,12 @@ public:
     bool moverFicha(int numero);
 
     bool esValido(int fila, int columna);
+
+    void mezclar(int movimientos);
+
+    bool esMeta();
+
+    int obtenerFicha(int fila, int columna);
 };
 
 #endif

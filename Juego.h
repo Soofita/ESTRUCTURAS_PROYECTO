@@ -6,13 +6,12 @@
 class Juego
 {
 private:
-
     EstadoPuzzle puzzle;
+    int movimientos;
 
 public:
-
+    Juego();
     void menuPrincipal();
-
     void modoManual();
 };
 
