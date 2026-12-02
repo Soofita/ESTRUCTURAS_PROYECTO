@@ -1,7 +1,6 @@
 #include "EstadoPuzzle.h"
 #include <iostream>
 #include <cmath>
-#include <ctime>
 #include <cstdlib>
 #include <algorithm>
 
@@ -20,6 +19,7 @@ EstadoPuzzle::EstadoPuzzle()
 void EstadoPuzzle::mostrar()
 {
     cout << "\n";
+
     for(int i = 0; i < 3; i++)
     {
         for(int j = 0; j < 3; j++)
@@ -43,11 +43,10 @@ pair<int,int> EstadoPuzzle::encontrarVacio()
         for(int j = 0; j < 3; j++)
         {
             if(tablero[i][j] == 0)
-            {
                 return {i,j};
-            }
         }
     }
+
     return {-1,-1};
 }
 
@@ -73,7 +72,8 @@ bool EstadoPuzzle::moverFicha(int numero)
             if(tablero[i][j] == numero)
             {
                 int distancia =
-                    abs(i - filaVacia) +
+                    abs(i - filaVacia)
+                    +
                     abs(j - columnaVacia);
 
                 if(distancia == 1)
@@ -99,7 +99,6 @@ int EstadoPuzzle::obtenerFicha(int fila, int columna)
 
 void EstadoPuzzle::mezclar(int movimientos)
 {
-
     for(int k = 0; k < movimientos; k++)
     {
         pair<int,int> vacio = encontrarVacio();
@@ -130,4 +129,9 @@ void EstadoPuzzle::mezclar(int movimientos)
 bool EstadoPuzzle::esMeta()
 {
     return tablero == objetivo;
+}
+
+vector<vector<int>> EstadoPuzzle::getTablero()
+{
+    return tablero;
 }

@@ -12,7 +12,7 @@ private:
 
     vector<vector<int>> tablero;
 
-     vector<vector<int>> objetivo =
+    vector<vector<int>> objetivo =
     {
         {1,2,3},
         {4,5,6},
@@ -21,7 +21,6 @@ private:
 
 public:
 
-   
     EstadoPuzzle();
 
     void mostrar();
@@ -37,6 +36,8 @@ public:
     bool esMeta();
 
     int obtenerFicha(int fila, int columna);
+
+    vector<vector<int>> getTablero();
 };
 
 #endif
