@@ -105,24 +105,31 @@ void SolucionadorAStar::resolver(
     vector<vector<int>> inicio,
     vector<vector<int>> meta)
 {
-    cout << "Estado inicial:" << endl;
+    cout << "Estado inicial:\n";
     mostrarEstado(inicio);
 
-    cout << "Distancia Manhattan: "
+    cout << "Heuristica Inicial = "
         << distanciaManhattan(inicio, meta)
         << endl;
 
     vector<vector<vector<int>>> vecinos =
         generarVecinos(inicio);
 
-    cout << "\nVecinos encontrados:\n";
+    cout << "\nVecinos generados:\n";
 
     for (int i = 0; i < vecinos.size(); i++)
     {
-        cout << "Vecino "
+        cout << "\nVecino "
             << i + 1
-            << ":" << endl;
+            << endl;
 
         mostrarEstado(vecinos[i]);
+
+        cout << "Manhattan = "
+            << distanciaManhattan(
+                vecinos[i],
+                meta
+            )
+            << endl;
     }
 }
