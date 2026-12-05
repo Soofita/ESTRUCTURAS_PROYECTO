@@ -1,4 +1,4 @@
-#include "../include/SolucionadorAStar.h"
+#include "SolucionadorAStar.h"
 #include <iostream>
 #include <cmath>
 #include <algorithm>
@@ -26,8 +26,7 @@ int SolucionadorAStar::distanciaManhattan(
                 {
                     if (meta[x][y] == valor)
                     {
-                        distancia += abs(i - x)
-                            + abs(j - y);
+                        distancia += abs(i - x) + abs(j - y);
                     }
                 }
             }
@@ -58,8 +57,8 @@ vector<vector<vector<int>>> SolucionadorAStar::generarVecinos(
 {
     vector<vector<vector<int>>> vecinos;
 
-    int filaVacia;
-    int colVacia;
+    int filaVacia = 0;
+    int colVacia = 0;
 
     for (int i = 0; i < 3; i++)
     {
@@ -86,8 +85,7 @@ vector<vector<vector<int>>> SolucionadorAStar::generarVecinos(
             nuevaCol >= 0 &&
             nuevaCol < 3)
         {
-            vector<vector<int>> nuevoEstado =
-                estado;
+            vector<vector<int>> nuevoEstado = estado;
 
             swap(
                 nuevoEstado[filaVacia][colVacia],
@@ -112,24 +110,18 @@ void SolucionadorAStar::resolver(
         << distanciaManhattan(inicio, meta)
         << endl;
 
-    vector<vector<vector<int>>> vecinos =
-        generarVecinos(inicio);
+    vector<vector<vector<int>>> vecinos = generarVecinos(inicio);
 
     cout << "\nVecinos generados:\n";
 
-    for (int i = 0; i < vecinos.size(); i++)
+    for (size_t i = 0; i < vecinos.size(); i++)
     {
-        cout << "\nVecino "
-            << i + 1
-            << endl;
+        cout << "\nVecino " << i + 1 << endl;
 
         mostrarEstado(vecinos[i]);
 
         cout << "Manhattan = "
-            << distanciaManhattan(
-                vecinos[i],
-                meta
-            )
+            << distanciaManhattan(vecinos[i], meta)
             << endl;
     }
 }

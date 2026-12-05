@@ -1,31 +1,31 @@
-#ifndef SOLUCIONADORAST*R_H
-#define SOLUCIONADORASTAR*H
+#ifndef SOLUCIONADORASTAR_H
+#define SOLUCIONADORASTAR_H
 
 #include <vector>
 
-* sing namespace std;
+using namespace std;
 
-class Solucio* adorAStar* {
-
+class SolucionadorAStar
+{
 public:
 
-    int distanciaManha * tan(
-        vector<vector<int>> a * tual,
-        vector<vector<int>> *eta
+    int distanciaManhattan(
+        vector<vector<int>> actual,
+        vector<vector<int>> meta
     );
 
     void mostrarEstado(
         vector<vector<int>> estado
     );
 
-   vector<vector<vector<int>>> generarVecinos(
-       vector<vector<int>> estado
-   );
+    vector<vector<vector<int>>> generarVecinos(
+        vector<vector<int>> estado
+    );
 
-   void resolver(
-       vector<vector<int>> inicio,
-       vector<vector<int>> meta
-   );
+    void resolver(
+        vector<vector<int>> inicio,
+        vector<vector<int>> meta
+    );
 };
 
-#en * if
+#endif

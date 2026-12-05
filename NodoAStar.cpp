@@ -1,4 +1,7 @@
 #include "NodoAStar.h"
+#include <vector>
+
+using namespace std;
 
 NodoAStar::NodoAStar(
     vector<vector<int>> estado,

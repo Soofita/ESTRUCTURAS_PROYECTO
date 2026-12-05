@@ -1,30 +1,24 @@
-#ifndef SOLUCIONADORASTAR_H
-#define SOLUCIONADORASTAR_H
+#ifndef NODOASTAR_H
+#define NODOASTAR_H
 
 #include <vector>
 
 using namespace std;
 
-class SolucionadorAStar
+class NodoAStar
 {
 public:
+    vector<vector<int>> estado;
+    int g;
+    int h;
+    int f;
+    NodoAStar* padre;
 
-    int distanciaManhattan(
-        vector<vector<int>> actual,
-        vector<vector<int>> meta
-    );
-
-    void mostrarEstado(
-        vector<vector<int>> estado
-    );
-
-    vector<vector<vector<int>>> generarVecinos(
-        vector<vector<int>> estado
-    );
-
-    void resolver(
-        vector<vector<int>> inicio,
-        vector<vector<int>> meta
+    NodoAStar(
+        vector<vector<int>> estado,
+        int g,
+        int h,
+        NodoAStar* padre
     );
 };
 
