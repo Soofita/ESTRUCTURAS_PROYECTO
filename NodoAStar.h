@@ -8,10 +8,15 @@ using namespace std;
 class NodoAStar
 {
 public:
+
     vector<vector<int>> estado;
-    int g;
-    int h;
-    int f;
+
+    int g; // costo desde el inicio
+
+    int h; // heurística Manhattan
+
+    int f; // f = g + h
+
     NodoAStar* padre;
 
     NodoAStar(

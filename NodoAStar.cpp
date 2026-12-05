@@ -1,7 +1,4 @@
 #include "NodoAStar.h"
-#include <vector>
-
-using namespace std;
 
 NodoAStar::NodoAStar(
     vector<vector<int>> estado,
@@ -11,11 +8,8 @@ NodoAStar::NodoAStar(
 )
 {
     this->estado = estado;
-
     this->g = g;
     this->h = h;
-
     this->f = g + h;
-
     this->padre = padre;
 }

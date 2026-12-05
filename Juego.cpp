@@ -1,8 +1,6 @@
 #include "Juego.h"
 #include <iostream>
 #include <limits>
-#include "NodoAStar.h"
-#include "SolucionadorAStar.h"
 
 using namespace std;
 
@@ -25,7 +23,8 @@ void Juego::menuPrincipal()
         cout << "=====================\n";
         cout << "1. Modo Manual\n";
         cout << "2. Modo Inteligente\n";
-        cout << "3. Salir\n";
+        cout << "3. Ranking\n";
+        cout << "4. Salir\n";
         cout << "Seleccione: ";
 
         if(!(cin >> opcion))
@@ -48,6 +47,10 @@ void Juego::menuPrincipal()
                 break;
 
             case 3:
+                gestor.mostrarRanking();
+                break;
+
+            case 4:
                 cout << "Hasta luego\n";
                 break;
 
@@ -55,7 +58,8 @@ void Juego::menuPrincipal()
                 cout << "Opcion invalida\n";
         }
 
-    } while(opcion != 3);
+    }
+    while(opcion != 4);
 }
 
 void Juego::modoManual()
@@ -65,7 +69,7 @@ void Juego::modoManual()
         cin.ignore();
 
         cout << "Ingrese su nombre: ";
-        getline(cin,nombreJugador);
+        getline(cin, nombreJugador);
     }
 
     int opcion;
@@ -147,13 +151,19 @@ void Juego::modoManual()
 
                     if(puzzle.esMeta())
                     {
-                        int puntos =
-                            100 - movimientos;
+                        int puntos = 100 - movimientos;
 
                         if(puntos < 0)
+                        {
                             puntos = 0;
+                        }
 
                         puntuacion += puntos;
+
+                        gestor.guardarPuntaje(
+                            nombreJugador,
+                            puntos
+                        );
 
                         puzzle.mostrar();
 
@@ -200,7 +210,8 @@ void Juego::modoManual()
                 cout << "Opcion invalida\n";
         }
 
-    } while(opcion != 5);
+    }
+    while(opcion != 5);
 }
 
 void Juego::modoInteligente()

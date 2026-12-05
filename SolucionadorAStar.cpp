@@ -1,32 +1,49 @@
 #include "SolucionadorAStar.h"
+#include "NodoAStar.h"
+
 #include <iostream>
+#include <queue>
+#include <set>
+#include <stack>
 #include <cmath>
-#include <algorithm>
 
 using namespace std;
 
+struct Comparador
+{
+    bool operator()(
+        NodoAStar* a,
+        NodoAStar* b
+    )
+    {
+        return a->f > b->f;
+    }
+};
+
 int SolucionadorAStar::distanciaManhattan(
     vector<vector<int>> actual,
-    vector<vector<int>> meta)
+    vector<vector<int>> meta
+)
 {
     int distancia = 0;
 
-    for (int i = 0; i < 3; i++)
+    for(int i = 0; i < 3; i++)
     {
-        for (int j = 0; j < 3; j++)
+        for(int j = 0; j < 3; j++)
         {
             int valor = actual[i][j];
 
-            if (valor == 0)
+            if(valor == 0)
                 continue;
 
-            for (int x = 0; x < 3; x++)
+            for(int x = 0; x < 3; x++)
             {
-                for (int y = 0; y < 3; y++)
+                for(int y = 0; y < 3; y++)
                 {
-                    if (meta[x][y] == valor)
+                    if(meta[x][y] == valor)
                     {
-                        distancia += abs(i - x) + abs(j - y);
+                        distancia += abs(i - x)
+                                   + abs(j - y);
                     }
                 }
             }
@@ -37,13 +54,17 @@ int SolucionadorAStar::distanciaManhattan(
 }
 
 void SolucionadorAStar::mostrarEstado(
-    vector<vector<int>> estado)
+    vector<vector<int>> estado
+)
 {
-    for (int i = 0; i < 3; i++)
+    for(int i = 0; i < 3; i++)
     {
-        for (int j = 0; j < 3; j++)
+        for(int j = 0; j < 3; j++)
         {
-            cout << estado[i][j] << " ";
+            if(estado[i][j] == 0)
+                cout << "_ ";
+            else
+                cout << estado[i][j] << " ";
         }
 
         cout << endl;
@@ -53,18 +74,19 @@ void SolucionadorAStar::mostrarEstado(
 }
 
 vector<vector<vector<int>>> SolucionadorAStar::generarVecinos(
-    vector<vector<int>> estado)
+    vector<vector<int>> estado
+)
 {
     vector<vector<vector<int>>> vecinos;
 
     int filaVacia = 0;
     int colVacia = 0;
 
-    for (int i = 0; i < 3; i++)
+    for(int i = 0; i < 3; i++)
     {
-        for (int j = 0; j < 3; j++)
+        for(int j = 0; j < 3; j++)
         {
-            if (estado[i][j] == 0)
+            if(estado[i][j] == 0)
             {
                 filaVacia = i;
                 colVacia = j;
@@ -72,56 +94,179 @@ vector<vector<vector<int>>> SolucionadorAStar::generarVecinos(
         }
     }
 
-    int dx[4] = { -1, 1, 0, 0 };
-    int dy[4] = { 0, 0, -1, 1 };
+    int dx[4] = {-1, 1, 0, 0};
+    int dy[4] = {0, 0, -1, 1};
 
-    for (int k = 0; k < 4; k++)
+    for(int k = 0; k < 4; k++)
     {
         int nuevaFila = filaVacia + dx[k];
         int nuevaCol = colVacia + dy[k];
 
-        if (nuevaFila >= 0 &&
-            nuevaFila < 3 &&
-            nuevaCol >= 0 &&
-            nuevaCol < 3)
+        if(nuevaFila >= 0 &&
+           nuevaFila < 3 &&
+           nuevaCol >= 0 &&
+           nuevaCol < 3)
         {
-            vector<vector<int>> nuevoEstado = estado;
+            vector<vector<int>> nuevoEstado =
+                estado;
 
             swap(
                 nuevoEstado[filaVacia][colVacia],
                 nuevoEstado[nuevaFila][nuevaCol]
             );
 
-            vecinos.push_back(nuevoEstado);
+            vecinos.push_back(
+                nuevoEstado
+            );
         }
     }
 
     return vecinos;
 }
 
+string SolucionadorAStar::serializar(
+    vector<vector<int>> estado
+)
+{
+    string resultado;
+
+    for(auto fila : estado)
+    {
+        for(auto valor : fila)
+        {
+            resultado +=
+                to_string(valor);
+        }
+    }
+
+    return resultado;
+}
+
 void SolucionadorAStar::resolver(
     vector<vector<int>> inicio,
-    vector<vector<int>> meta)
+    vector<vector<int>> meta
+)
 {
-    cout << "Estado inicial:\n";
-    mostrarEstado(inicio);
+    priority_queue<
+        NodoAStar*,
+        vector<NodoAStar*>,
+        Comparador
+    > abiertos;
 
-    cout << "Heuristica Inicial = "
-        << distanciaManhattan(inicio, meta)
-        << endl;
+    set<string> cerrados;
 
-    vector<vector<vector<int>>> vecinos = generarVecinos(inicio);
+    NodoAStar* raiz =
+        new NodoAStar(
+            inicio,
+            0,
+            distanciaManhattan(
+                inicio,
+                meta
+            ),
+            nullptr
+        );
 
-    cout << "\nVecinos generados:\n";
+    abiertos.push(raiz);
 
-    for (size_t i = 0; i < vecinos.size(); i++)
+    while(!abiertos.empty())
     {
-        cout << "\nVecino " << i + 1 << endl;
+        NodoAStar* actual =
+            abiertos.top();
 
-        mostrarEstado(vecinos[i]);
+        abiertos.pop();
 
-        cout << "Manhattan = "
-            << distanciaManhattan(vecinos[i], meta)
-            << endl;
+        if(actual->estado == meta)
+        {
+            cout << "\n";
+            cout << "================================\n";
+            cout << "      SOLUCION ENCONTRADA\n";
+            cout << "================================\n";
+
+            stack<vector<vector<int>>> camino;
+
+            NodoAStar* temp = actual;
+
+            while(temp != nullptr)
+            {
+                camino.push(
+                    temp->estado
+                );
+
+                temp = temp->padre;
+            }
+
+            int paso = 1;
+
+            while(!camino.empty())
+            {
+                cout << "\nPaso "
+                     << paso++
+                     << endl;
+
+                mostrarEstado(
+                    camino.top()
+                );
+
+                camino.pop();
+            }
+
+            cout << "Movimientos: "
+                 << paso - 2
+                 << endl;
+
+            return;
+        }
+
+        string clave =
+            serializar(
+                actual->estado
+            );
+
+        if(cerrados.count(clave))
+        {
+            continue;
+        }
+
+        cerrados.insert(clave);
+
+        auto vecinos =
+            generarVecinos(
+                actual->estado
+            );
+
+        for(auto vecino : vecinos)
+        {
+            string claveVecino =
+                serializar(vecino);
+
+            if(cerrados.count(
+                claveVecino))
+            {
+                continue;
+            }
+
+            int g =
+                actual->g + 1;
+
+            int h =
+                distanciaManhattan(
+                    vecino,
+                    meta
+                );
+
+            NodoAStar* nuevo =
+                new NodoAStar(
+                    vecino,
+                    g,
+                    h,
+                    actual
+                );
+
+            abiertos.push(
+                nuevo
+            );
+        }
     }
+
+    cout << "\nNo se encontro solucion.\n";
 }

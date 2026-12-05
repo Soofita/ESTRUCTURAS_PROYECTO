@@ -2,6 +2,7 @@
 #define SOLUCIONADORASTAR_H
 
 #include <vector>
+#include <string>
 
 using namespace std;
 
@@ -19,6 +20,10 @@ public:
     );
 
     vector<vector<vector<int>>> generarVecinos(
+        vector<vector<int>> estado
+    );
+
+    string serializar(
         vector<vector<int>> estado
     );
 
