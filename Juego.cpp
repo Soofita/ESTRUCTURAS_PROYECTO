@@ -1,6 +1,8 @@
 #include "Juego.h"
 #include <iostream>
 #include <limits>
+#include "NodoAStar.h"
+#include "SolucionadorAStar.h"
 
 using namespace std;
 
@@ -22,7 +24,8 @@ void Juego::menuPrincipal()
         cout << "       8 PUZZLE\n";
         cout << "=====================\n";
         cout << "1. Modo Manual\n";
-        cout << "2. Salir\n";
+        cout << "2. Modo Inteligente\n";
+        cout << "3. Salir\n";
         cout << "Seleccione: ";
 
         if(!(cin >> opcion))
@@ -41,6 +44,10 @@ void Juego::menuPrincipal()
                 break;
 
             case 2:
+                modoInteligente();
+                break;
+
+            case 3:
                 cout << "Hasta luego\n";
                 break;
 
@@ -48,7 +55,7 @@ void Juego::menuPrincipal()
                 cout << "Opcion invalida\n";
         }
 
-    } while(opcion != 2);
+    } while(opcion != 3);
 }
 
 void Juego::modoManual()
@@ -106,22 +113,16 @@ void Juego::modoManual()
             case 1:
             {
                 puzzle = EstadoPuzzle();
-
                 puzzle.mezclar(15);
-
                 movimientos = 0;
-
                 break;
             }
 
             case 2:
             {
                 puzzle = EstadoPuzzle();
-
                 puzzle.mezclar(60);
-
                 movimientos = 0;
-
                 break;
             }
 
@@ -200,4 +201,29 @@ void Juego::modoManual()
         }
 
     } while(opcion != 5);
+}
+
+void Juego::modoInteligente()
+{
+    SolucionadorAStar solver;
+
+    vector<vector<int>> meta =
+    {
+        {1,2,3},
+        {4,5,6},
+        {7,8,0}
+    };
+
+    vector<vector<int>> inicio =
+        puzzle.getTablero();
+
+    cout << "\n";
+    cout << "=========================\n";
+    cout << "   MODO INTELIGENTE\n";
+    cout << "=========================\n";
+
+    solver.resolver(
+        inicio,
+        meta
+    );
 }

@@ -2,6 +2,7 @@
 #define JUEGO_H
 
 #include "EstadoPuzzle.h"
+#include "SolucionadorAStar.h"
 #include <string>
 
 using namespace std;
@@ -25,6 +26,8 @@ public:
     void menuPrincipal();
 
     void modoManual();
+
+    void modoInteligente();
 };
 
 #endif
