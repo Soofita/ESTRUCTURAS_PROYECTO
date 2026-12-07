@@ -29,15 +29,32 @@ public:
 
     bool moverFicha(int numero);
 
-    bool esValido(int fila, int columna);
+    bool moverPorPosicion(
+        int fila,
+        int columna
+    );
 
-    void mezclar(int movimientos);
+    bool esValido(
+        int fila,
+        int columna
+    );
+
+    void mezclar(
+        int movimientos
+    );
 
     bool esMeta();
 
-    int obtenerFicha(int fila, int columna);
+    int obtenerFicha(
+        int fila,
+        int columna
+    );
 
     vector<vector<int>> getTablero();
+
+    void setTablero(
+        vector<vector<int>> nuevoTablero
+    );
 };
 
 #endif

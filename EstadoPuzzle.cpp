@@ -1,4 +1,5 @@
 #include "EstadoPuzzle.h"
+
 #include <iostream>
 #include <cmath>
 #include <cstdlib>
@@ -43,14 +44,19 @@ pair<int,int> EstadoPuzzle::encontrarVacio()
         for(int j = 0; j < 3; j++)
         {
             if(tablero[i][j] == 0)
+            {
                 return {i,j};
+            }
         }
     }
 
     return {-1,-1};
 }
 
-bool EstadoPuzzle::esValido(int fila, int columna)
+bool EstadoPuzzle::esValido(
+    int fila,
+    int columna
+)
 {
     return fila >= 0 &&
            fila < 3 &&
@@ -58,12 +64,18 @@ bool EstadoPuzzle::esValido(int fila, int columna)
            columna < 3;
 }
 
-bool EstadoPuzzle::moverFicha(int numero)
+bool EstadoPuzzle::moverFicha(
+    int numero
+)
 {
-    pair<int,int> vacio = encontrarVacio();
+    pair<int,int> vacio =
+        encontrarVacio();
 
-    int filaVacia = vacio.first;
-    int columnaVacia = vacio.second;
+    int filaVacia =
+        vacio.first;
+
+    int columnaVacia =
+        vacio.second;
 
     for(int i = 0; i < 3; i++)
     {
@@ -92,37 +104,93 @@ bool EstadoPuzzle::moverFicha(int numero)
     return false;
 }
 
-int EstadoPuzzle::obtenerFicha(int fila, int columna)
+bool EstadoPuzzle::moverPorPosicion(
+    int fila,
+    int columna
+)
+{
+    if(
+        fila < 0 ||
+        fila > 2 ||
+        columna < 0 ||
+        columna > 2
+    )
+    {
+        return false;
+    }
+
+    return moverFicha(
+        tablero[fila][columna]
+    );
+}
+
+int EstadoPuzzle::obtenerFicha(
+    int fila,
+    int columna
+)
 {
     return tablero[fila][columna];
 }
 
-void EstadoPuzzle::mezclar(int movimientos)
+void EstadoPuzzle::mezclar(
+    int movimientos
+)
 {
     for(int k = 0; k < movimientos; k++)
     {
-        pair<int,int> vacio = encontrarVacio();
+        pair<int,int> vacio =
+            encontrarVacio();
 
-        int fila = vacio.first;
-        int columna = vacio.second;
+        int fila =
+            vacio.first;
+
+        int columna =
+            vacio.second;
 
         vector<int> opciones;
 
-        if(esValido(fila - 1, columna))
-            opciones.push_back(tablero[fila - 1][columna]);
+        if(esValido(
+            fila - 1,
+            columna))
+        {
+            opciones.push_back(
+                tablero[fila - 1][columna]
+            );
+        }
 
-        if(esValido(fila + 1, columna))
-            opciones.push_back(tablero[fila + 1][columna]);
+        if(esValido(
+            fila + 1,
+            columna))
+        {
+            opciones.push_back(
+                tablero[fila + 1][columna]
+            );
+        }
 
-        if(esValido(fila, columna - 1))
-            opciones.push_back(tablero[fila][columna - 1]);
+        if(esValido(
+            fila,
+            columna - 1))
+        {
+            opciones.push_back(
+                tablero[fila][columna - 1]
+            );
+        }
 
-        if(esValido(fila, columna + 1))
-            opciones.push_back(tablero[fila][columna + 1]);
+        if(esValido(
+            fila,
+            columna + 1))
+        {
+            opciones.push_back(
+                tablero[fila][columna + 1]
+            );
+        }
 
-        int indice = rand() % opciones.size();
+        int indice =
+            rand() % opciones.size();
 
-        moverFicha(opciones[indice]);
+        moverFicha(
+            opciones[indice]
+        );
     }
 }
 
@@ -134,4 +202,11 @@ bool EstadoPuzzle::esMeta()
 vector<vector<int>> EstadoPuzzle::getTablero()
 {
     return tablero;
+}
+
+void EstadoPuzzle::setTablero(
+    vector<vector<int>> nuevoTablero
+)
+{
+    tablero = nuevoTablero;
 }
