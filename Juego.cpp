@@ -4,6 +4,8 @@
 
 using namespace std;
 
+// Constructor de la clase Juego.
+// Inicializa los contadores y deja vacío el nombre del jugador.
 Juego::Juego()
 {
     movimientos = 0;
@@ -11,6 +13,8 @@ Juego::Juego()
     nombreJugador = "";
 }
 
+// Muestra el menú principal de la aplicación y permite
+// acceder a los distintos modos disponibles.
 void Juego::menuPrincipal()
 {
     int opcion;
@@ -19,7 +23,7 @@ void Juego::menuPrincipal()
     {
         cout << "\n";
         cout << "=====================\n";
-        cout << "       8 PUZZLE\n";
+        cout << "      8 PUZZLE\n";
         cout << "=====================\n";
         cout << "1. Modo Manual\n";
         cout << "2. Modo Inteligente\n";
@@ -27,6 +31,7 @@ void Juego::menuPrincipal()
         cout << "4. Salir\n";
         cout << "Seleccione: ";
 
+        // Valida que el usuario introduzca un dato numérico.
         if(!(cin >> opcion))
         {
             cin.clear();
@@ -39,14 +44,17 @@ void Juego::menuPrincipal()
         switch(opcion)
         {
             case 1:
+                // Accede al modo de juego manual.
                 modoManual();
                 break;
 
             case 2:
+                // Ejecuta el solucionador automático.
                 modoInteligente();
                 break;
 
             case 3:
+                // Muestra la tabla de puntuaciones.
                 gestor.mostrarRanking();
                 break;
 
@@ -62,8 +70,10 @@ void Juego::menuPrincipal()
     while(opcion != 4);
 }
 
+// Permite al usuario jugar manualmente el puzzle.
 void Juego::modoManual()
 {
+    // Solicita el nombre únicamente la primera vez.
     if(nombreJugador.empty())
     {
         cin.ignore();
@@ -93,6 +103,7 @@ void Juego::modoManual()
              << movimientos
              << endl;
 
+        // Muestra el estado actual del tablero.
         puzzle.mostrar();
 
         cout << "1. Nuevo juego facil\n";
@@ -103,6 +114,7 @@ void Juego::modoManual()
 
         cout << "Seleccione: ";
 
+        // Validación de entrada.
         if(!(cin >> opcion))
         {
             cin.clear();
@@ -114,22 +126,29 @@ void Juego::modoManual()
 
         switch(opcion)
         {
+            // Genera una nueva partida de baja dificultad.
             case 1:
             {
                 puzzle = EstadoPuzzle();
                 puzzle.mezclar(15);
+
                 movimientos = 0;
+
                 break;
             }
 
+            // Genera una nueva partida de mayor dificultad.
             case 2:
             {
                 puzzle = EstadoPuzzle();
                 puzzle.mezclar(60);
+
                 movimientos = 0;
+
                 break;
             }
 
+            // Permite mover una ficha seleccionada por el usuario.
             case 3:
             {
                 int ficha;
@@ -145,14 +164,17 @@ void Juego::modoManual()
                     break;
                 }
 
+                // Intenta realizar el movimiento.
                 if(puzzle.moverFicha(ficha))
                 {
                     movimientos++;
 
+                    // Comprueba si el jugador resolvió el puzzle.
                     if(puzzle.esMeta())
                     {
                         int puntos = 100 - movimientos;
 
+                        // Evita que el puntaje sea negativo.
                         if(puntos < 0)
                         {
                             puntos = 0;
@@ -160,6 +182,8 @@ void Juego::modoManual()
 
                         puntuacion += puntos;
 
+                        // Guarda el resultado en el archivo
+                        // de puntuaciones.
                         gestor.guardarPuntaje(
                             nombreJugador,
                             puntos
@@ -197,6 +221,7 @@ void Juego::modoManual()
                 break;
             }
 
+            // Muestra nuevamente el tablero actual.
             case 4:
             {
                 puzzle.mostrar();
@@ -214,10 +239,13 @@ void Juego::modoManual()
     while(opcion != 5);
 }
 
+// Ejecuta el algoritmo A* para resolver
+// automáticamente el estado actual del puzzle.
 void Juego::modoInteligente()
 {
     SolucionadorAStar solver;
 
+    // Estado objetivo del rompecabezas.
     vector<vector<int>> meta =
     {
         {1,2,3},
@@ -225,6 +253,7 @@ void Juego::modoInteligente()
         {7,8,0}
     };
 
+    // Obtiene el estado actual del tablero.
     vector<vector<int>> inicio =
         puzzle.getTablero();
 
@@ -233,6 +262,8 @@ void Juego::modoInteligente()
     cout << "   MODO INTELIGENTE\n";
     cout << "=========================\n";
 
+    // Ejecuta el algoritmo A* para encontrar
+    // la mejor solución al problema.
     solver.resolver(
         inicio,
         meta

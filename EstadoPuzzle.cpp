@@ -7,6 +7,8 @@
 
 using namespace std;
 
+// Constructor de la clase.
+// Inicializa el tablero en el estado objetivo.
 EstadoPuzzle::EstadoPuzzle()
 {
     tablero =
@@ -17,6 +19,8 @@ EstadoPuzzle::EstadoPuzzle()
     };
 }
 
+// Muestra el tablero actual en consola.
+// El valor 0 se representa mediante un guion bajo.
 void EstadoPuzzle::mostrar()
 {
     cout << "\n";
@@ -37,6 +41,8 @@ void EstadoPuzzle::mostrar()
     cout << endl;
 }
 
+// Busca la posición de la casilla vacía (0)
+// y devuelve su fila y columna.
 pair<int,int> EstadoPuzzle::encontrarVacio()
 {
     for(int i = 0; i < 3; i++)
@@ -53,6 +59,7 @@ pair<int,int> EstadoPuzzle::encontrarVacio()
     return {-1,-1};
 }
 
+// Verifica si una posición pertenece al tablero.
 bool EstadoPuzzle::esValido(
     int fila,
     int columna
@@ -64,6 +71,8 @@ bool EstadoPuzzle::esValido(
            columna < 3;
 }
 
+// Mueve una ficha si se encuentra junto al espacio vacío.
+// Devuelve true si el movimiento fue realizado correctamente.
 bool EstadoPuzzle::moverFicha(
     int numero
 )
@@ -83,11 +92,14 @@ bool EstadoPuzzle::moverFicha(
         {
             if(tablero[i][j] == numero)
             {
+                // Se calcula la distancia Manhattan entre la ficha
+                // seleccionada y el espacio vacío.
                 int distancia =
                     abs(i - filaVacia)
                     +
                     abs(j - columnaVacia);
 
+                // Solo se permite mover fichas adyacentes.
                 if(distancia == 1)
                 {
                     swap(
@@ -104,11 +116,14 @@ bool EstadoPuzzle::moverFicha(
     return false;
 }
 
+// Permite mover una ficha indicando directamente
+// la posición donde se hizo clic en la interfaz.
 bool EstadoPuzzle::moverPorPosicion(
     int fila,
     int columna
 )
 {
+    // Verifica que la posición esté dentro de los límites.
     if(
         fila < 0 ||
         fila > 2 ||
@@ -119,11 +134,14 @@ bool EstadoPuzzle::moverPorPosicion(
         return false;
     }
 
+    // Obtiene el valor de la ficha y usa la lógica
+    // normal de movimiento.
     return moverFicha(
         tablero[fila][columna]
     );
 }
 
+// Devuelve el valor almacenado en una casilla específica.
 int EstadoPuzzle::obtenerFicha(
     int fila,
     int columna
@@ -132,6 +150,8 @@ int EstadoPuzzle::obtenerFicha(
     return tablero[fila][columna];
 }
 
+// Mezcla el tablero realizando una cantidad determinada
+// de movimientos válidos aleatorios.
 void EstadoPuzzle::mezclar(
     int movimientos
 )
@@ -148,6 +168,9 @@ void EstadoPuzzle::mezclar(
             vacio.second;
 
         vector<int> opciones;
+
+        // Se agregan las fichas vecinas que pueden moverse
+        // hacia el espacio vacío.
 
         if(esValido(
             fila - 1,
@@ -185,6 +208,7 @@ void EstadoPuzzle::mezclar(
             );
         }
 
+        // Se elige una ficha vecina al azar.
         int indice =
             rand() % opciones.size();
 
@@ -194,16 +218,20 @@ void EstadoPuzzle::mezclar(
     }
 }
 
+// Comprueba si el tablero actual coincide
+// con el estado objetivo.
 bool EstadoPuzzle::esMeta()
 {
     return tablero == objetivo;
 }
 
+// Devuelve una copia del tablero actual.
 vector<vector<int>> EstadoPuzzle::getTablero()
 {
     return tablero;
 }
 
+// Permite reemplazar completamente el tablero actual.
 void EstadoPuzzle::setTablero(
     vector<vector<int>> nuevoTablero
 )
