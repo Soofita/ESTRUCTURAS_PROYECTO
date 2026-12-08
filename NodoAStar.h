@@ -5,6 +5,7 @@
 
 using namespace std;
 
+// guarda un tablero y que tan bueno es el camino hasta aqui
 class NodoAStar
 {
 public:

@@ -15,13 +15,15 @@
 
 using namespace std;
 
-enum VistaApp{
+// pantallas o modos que tiene la interfaz
+enum VistaApp {
     VISTA_MANUAL,
     VISTA_INTELIGENTE,
     VISTA_RANKING
 };
 
-struct NodoBusquedaUI{
+// nodo parecido al de A* pero para la busqueda que usa la pantalla
+struct NodoBusquedaUI {
     vector<vector<int>> estado;
     int g;
     int h;
@@ -35,12 +37,14 @@ struct ComparadorBusquedaUI {
     }
 };
 
+// pinta un boton y regresa true si le dieron clic encima
 static bool DibujarBoton(Rectangle rect, const char* texto, Color baseColor, Color hoverColor, Color textColor = WHITE) {
     Vector2 mouse = GetMousePosition();
     bool hover = CheckCollisionPointRec(mouse, rect);
     DrawRectangleRounded(rect, 0.2f, 8, hover ? hoverColor : baseColor);
     DrawRectangleLinesEx(rect, 1.5f, Fade(WHITE, 0.35f));
 
+    // centra el texto dentro del boton
     int fontSize = 18;
     int textWidth = MeasureText(texto, fontSize);
     int tx = (int)(rect.x + (rect.width - textWidth) / 2.0f);
@@ -50,6 +54,7 @@ static bool DibujarBoton(Rectangle rect, const char* texto, Color baseColor, Col
     return hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
 }
 
+// dibuja el tablero y mueve las fichas si estamos en modo interactivo
 static void DibujarTablero(
     const vector<vector<int>>& tablero,
     int origenX,
@@ -74,6 +79,7 @@ static void DibujarTablero(
 
             Rectangle rec = { (float)x, (float)y, (float)tamFicha, (float)tamFicha };
 
+            // el 0 es el hueco vacio, se dibuja oscuro y pasamos a la siguiente casilla
             if (valor == 0) {
                 DrawRectangleRounded(rec, 0.2f, 8, Fade(BLACK, 0.25f));
                 DrawRectangleLinesEx(rec, 1.5f, Fade(RAYWHITE, 0.2f));
@@ -83,6 +89,7 @@ static void DibujarTablero(
             bool esSugerida = (valor == fichaSugerida);
             bool hover = interactivo && CheckCollisionPointRec(mouse, rec);
 
+            // resalta en dorado si es la ficha que sugiere A*
             Color colorFicha = esSugerida ? GOLD : (hover ? Color{ 150, 215, 255, 255 } : SKYBLUE);
             DrawRectangleRounded(rec, 0.2f, 10, colorFicha);
 
@@ -95,6 +102,7 @@ static void DibujarTablero(
             int tw = MeasureText(txt.c_str(), fontSize);
             DrawText(txt.c_str(), x + (tamFicha - tw) / 2, y + (tamFicha - fontSize) / 2, fontSize, BLACK);
 
+            // si le dio clic a esta ficha y el movimiento es valido, suma un movimiento
             if (clic && hover && puzzleManual != nullptr && movimientosManual != nullptr && puntajeGuardadoPartida != nullptr) {
                 if (!puzzleManual->esMeta() && puzzleManual->moverPorPosicion(i, j)) {
                     (*movimientosManual)++;
@@ -105,6 +113,7 @@ static void DibujarTablero(
     }//i
 }
 
+// revisa cual ficha conviene mover en el siguiente turno
 static int ObtenerFichaSugeridaAStar(
     SolucionadorAStar& solver,
     const vector<vector<int>>& actual,
@@ -119,6 +128,7 @@ static int ObtenerFichaSugeridaAStar(
     int mejorF = 1000000000;
     vector<vector<int>> mejorVecino = vecinos[0];
 
+    // busca el siguiente estado con menor costo estimado
     for (const auto& vec : vecinos) {
         int g = 1;
         int h = solver.distanciaManhattan(vec, meta);
@@ -128,6 +138,8 @@ static int ObtenerFichaSugeridaAStar(
             mejorVecino = vec;
         }//if
     }//for
+
+    // compara tablero actual vs el mejor vecino para ver que ficha cambio
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             if (actual[i][j] != mejorVecino[i][j] && actual[i][j] != 0) {
@@ -139,6 +151,7 @@ static int ObtenerFichaSugeridaAStar(
     return -1;
 }
 
+// arma toda la lista de tableros desde el inicio hasta la meta
 static vector<vector<vector<int>>> CalcularCaminoAStar(
     SolucionadorAStar& solver,
     const vector<vector<int>>& inicio,
@@ -148,16 +161,20 @@ static vector<vector<vector<int>>> CalcularCaminoAStar(
 {
     vector<vector<vector<int>>> camino;
     vector<NodoBusquedaUI*> todosNodos;
+
+    // libera la memoria de los nodos creados durante la busqueda
     auto limpiarNodos = [&]() {
         for (NodoBusquedaUI* n : todosNodos) {
             delete n;
         }
         todosNodos.clear();
         };
+
     if (inicio == meta) {
         camino.push_back(inicio);
         return camino;
     }
+
     priority_queue<NodoBusquedaUI*, vector<NodoBusquedaUI*>, ComparadorBusquedaUI> abiertos;
     set<string> cerrados;
     NodoBusquedaUI* raiz = new NodoBusquedaUI{
@@ -175,6 +192,8 @@ static vector<vector<vector<int>>> CalcularCaminoAStar(
     while (!abiertos.empty() && expandidos < maxExpandidos) {
         NodoBusquedaUI* actual = abiertos.top();
         abiertos.pop();
+
+        // cuando encuentra la meta, saca el camino hacia atras y lo ordena
         if (actual->estado == meta) {
             stack<vector<vector<int>>> pila;
             NodoBusquedaUI* temp = actual;
@@ -189,6 +208,7 @@ static vector<vector<vector<int>>> CalcularCaminoAStar(
             limpiarNodos();
             return camino;
         }
+
         string clave = solver.serializar(actual->estado);
         if (cerrados.count(clave)) {
             continue;
@@ -198,8 +218,8 @@ static vector<vector<vector<int>>> CalcularCaminoAStar(
 
         auto vecinos = solver.generarVecinos(actual->estado);
         for (const auto& vec : vecinos) {
-            string claveVec = solver.serializar(vec);
-            if (cerrados.count(claveVec)) {
+            string claveVecino = solver.serializar(vec);
+            if (cerrados.count(claveVecino)) {
                 continue;
             }
             int g = actual->g + 1;
@@ -209,10 +229,12 @@ static vector<vector<vector<int>>> CalcularCaminoAStar(
             abiertos.push(hijo);
         }
     }
+
     limpiarNodos();
     return camino;
 }
 
+// lee los puntajes del archivo y los acomoda de mayor a menor
 static vector<pair<string, int>> LeerRankingOrdenado(const string& rutaArchivo)
 {
     vector<pair<string, int>> lista;
@@ -227,6 +249,8 @@ static vector<pair<string, int>> LeerRankingOrdenado(const string& rutaArchivo)
         stringstream ss(linea);
         string nombre;
         string puntosStr;
+
+        // separa por coma: alias,puntos
         if (getline(ss, nombre, ',') && getline(ss, puntosStr)) {
             try
             {
@@ -235,9 +259,11 @@ static vector<pair<string, int>> LeerRankingOrdenado(const string& rutaArchivo)
             }
             catch (...)
             {
+                // si alguna linea viene rara o corrupta, la brinca
             }
         }
     }
+
     sort(lista.begin(), lista.end(), [](const pair<string, int>& a, const pair<string, int>& b) {
         return a.second > b.second;
         });
@@ -250,6 +276,7 @@ int main() {
 
     VistaApp vistaActual = VISTA_MANUAL;
 
+    // variables del modo manual
     EstadoPuzzle puzzleManual;
     puzzleManual.mezclar(15);
     int movimientosManual = 0;
@@ -263,6 +290,7 @@ int main() {
     SolucionadorAStar solver;
     GestorArchivos gestor;
 
+    // variables del modo inteligente para ver la resolucion paso a paso
     EstadoPuzzle puzzleInteligente;
     puzzleInteligente.mezclar(18);
     vector<vector<int>> inicioInteligente = puzzleInteligente.getTablero();
@@ -278,11 +306,13 @@ int main() {
     string estadoBusquedaMsg = "Listo para resolver con A*";
 
     while (!WindowShouldClose()) {
+        // detecta si le dieron clic a la cajita del alias
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
             Rectangle cajaAlias = { 760.0f, 18.0f, 250.0f, 34.0f };
             editandoAlias = CheckCollisionPointRec(GetMousePosition(), cajaAlias);
         }
 
+        // permite escribir el alias letra por letra cuando la caja esta activa
         if (editandoAlias) {
             int tecla = GetCharPressed();
             while (tecla > 0) {
@@ -299,6 +329,7 @@ int main() {
             }
         }
 
+        // guarda puntos una sola vez al terminar el puzzle
         if (vistaActual == VISTA_MANUAL && puzzleManual.esMeta() && !puntajeGuardadoPartida) {
             int ganados = 100 - movimientosManual;
             if (ganados < 0) ganados = 0;
@@ -309,6 +340,7 @@ int main() {
             fichaSugerida = -1;
         }
 
+        // avanza solo cada cierto tiempo si esta en reproduccion automatica
         if (vistaActual == VISTA_INTELIGENTE && reproduciendoAuto && !trazaSolucion.empty()) {
             temporizadorPaso += GetFrameTime();
             if (temporizadorPaso >= 0.55f) {
@@ -325,7 +357,7 @@ int main() {
         BeginDrawing();
         ClearBackground(Color{ 15, 52, 118, 255 });
 
-        // Barra superior de pestañas y alias
+        // barra superior de pestanas y alias
         if (DibujarBoton({ 25, 18, 150, 36 }, "Modo Manual",
             vistaActual == VISTA_MANUAL ? SKYBLUE : Color{ 30, 80, 160, 255 },
             Color{ 70, 140, 220, 255 },
@@ -339,6 +371,7 @@ int main() {
             Color{ 70, 140, 220, 255 },
             vistaActual == VISTA_INTELIGENTE ? BLACK : WHITE)) {
             vistaActual = VISTA_INTELIGENTE;
+            // toma el tablero que llevabas en manual para resolverlo ahi
             inicioInteligente = puzzleManual.getTablero();
             trazaSolucion.clear();
             indicePaso = 0;
@@ -411,6 +444,7 @@ int main() {
                 &puntajeGuardadoPartida
             );
 
+            // quita la sugerencia vieja si el jugador ya hizo un movimiento
             if (movimientosManual != prevMov) {
                 fichaSugerida = -1;
             }
@@ -475,7 +509,7 @@ int main() {
             DrawText(etiquetaPaso.c_str(), 350, 116, 22, RAYWHITE);
             DibujarTablero(tableroMostrar, 350, 148, 110, 14, -1, false, nullptr, nullptr, nullptr);
 
-            // Mini tablero meta a la derecha
+            // mini tablero meta a la derecha
             DrawText("Meta deseada:", 760, 148, 20, WHITE);
             DibujarTablero(metaInteligente, 760, 180, 62, 8, -1, false, nullptr, nullptr, nullptr);
         }
@@ -487,6 +521,7 @@ int main() {
                 DrawText("Aun no hay puntajes registrados en puntajes.txt", 260, 200, 24, LIGHTGRAY);
             }
             else {
+                // muestra maximo 15 lugares para que quepan bien en la ventana
                 int maxMostrar = min((int)ranking.size(), 15);
                 for (int i = 0; i < maxMostrar; i++) {
                     string fila = to_string(i + 1) + ". " + ranking[i].first + "  --->  " + to_string(ranking[i].second) + " pts";
