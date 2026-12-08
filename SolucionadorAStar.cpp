@@ -9,12 +9,13 @@
 
 using namespace std;
 
+// hace que la cola saque primero el nodo con menor f
 struct Comparador
 {
     bool operator()(
         NodoAStar* a,
         NodoAStar* b
-    )
+        )
     {
         return a->f > b->f;
     }
@@ -27,23 +28,25 @@ int SolucionadorAStar::distanciaManhattan(
 {
     int distancia = 0;
 
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        for(int j = 0; j < 3; j++)
+        for (int j = 0; j < 3; j++)
         {
             int valor = actual[i][j];
 
-            if(valor == 0)
+            // el 0 es el hueco vacio, ese no lo contamos
+            if (valor == 0)
                 continue;
 
-            for(int x = 0; x < 3; x++)
+            // busca donde deberia ir este numero en la meta
+            for (int x = 0; x < 3; x++)
             {
-                for(int y = 0; y < 3; y++)
+                for (int y = 0; y < 3; y++)
                 {
-                    if(meta[x][y] == valor)
+                    if (meta[x][y] == valor)
                     {
                         distancia += abs(i - x)
-                                   + abs(j - y);
+                            + abs(j - y);
                     }
                 }
             }
@@ -57,11 +60,12 @@ void SolucionadorAStar::mostrarEstado(
     vector<vector<int>> estado
 )
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        for(int j = 0; j < 3; j++)
+        for (int j = 0; j < 3; j++)
         {
-            if(estado[i][j] == 0)
+            // pone guion bajo donde va el espacio vacio
+            if (estado[i][j] == 0)
                 cout << "_ ";
             else
                 cout << estado[i][j] << " ";
@@ -82,11 +86,12 @@ vector<vector<vector<int>>> SolucionadorAStar::generarVecinos(
     int filaVacia = 0;
     int colVacia = 0;
 
-    for(int i = 0; i < 3; i++)
+    // localiza donde esta el 0
+    for (int i = 0; i < 3; i++)
     {
-        for(int j = 0; j < 3; j++)
+        for (int j = 0; j < 3; j++)
         {
-            if(estado[i][j] == 0)
+            if (estado[i][j] == 0)
             {
                 filaVacia = i;
                 colVacia = j;
@@ -94,22 +99,25 @@ vector<vector<vector<int>>> SolucionadorAStar::generarVecinos(
         }
     }
 
-    int dx[4] = {-1, 1, 0, 0};
-    int dy[4] = {0, 0, -1, 1};
+    // arriba, abajo, izquierda y derecha
+    int dx[4] = { -1, 1, 0, 0 };
+    int dy[4] = { 0, 0, -1, 1 };
 
-    for(int k = 0; k < 4; k++)
+    for (int k = 0; k < 4; k++)
     {
         int nuevaFila = filaVacia + dx[k];
         int nuevaCol = colVacia + dy[k];
 
-        if(nuevaFila >= 0 &&
-           nuevaFila < 3 &&
-           nuevaCol >= 0 &&
-           nuevaCol < 3)
+        // revisa que no se salga del tablero de 3x3
+        if (nuevaFila >= 0 &&
+            nuevaFila < 3 &&
+            nuevaCol >= 0 &&
+            nuevaCol < 3)
         {
             vector<vector<int>> nuevoEstado =
                 estado;
 
+            // intercambia el hueco con la ficha de al lado
             swap(
                 nuevoEstado[filaVacia][colVacia],
                 nuevoEstado[nuevaFila][nuevaCol]
@@ -130,9 +138,10 @@ string SolucionadorAStar::serializar(
 {
     string resultado;
 
-    for(auto fila : estado)
+    // junta todos los numeros en una sola cadena
+    for (auto fila : estado)
     {
-        for(auto valor : fila)
+        for (auto valor : fila)
         {
             resultado +=
                 to_string(valor);
@@ -147,12 +156,14 @@ void SolucionadorAStar::resolver(
     vector<vector<int>> meta
 )
 {
+    // nodos pendientes por revisar ordenados por mejor f
     priority_queue<
         NodoAStar*,
         vector<NodoAStar*>,
         Comparador
     > abiertos;
 
+    // tableros que ya revisamos para no repetir trabajo
     set<string> cerrados;
 
     NodoAStar* raiz =
@@ -168,25 +179,27 @@ void SolucionadorAStar::resolver(
 
     abiertos.push(raiz);
 
-    while(!abiertos.empty())
+    while (!abiertos.empty())
     {
         NodoAStar* actual =
             abiertos.top();
 
         abiertos.pop();
 
-        if(actual->estado == meta)
+        // si ya llegamos, reconstruimos los pasos desde el final al inicio
+        if (actual->estado == meta)
         {
             cout << "\n";
             cout << "================================\n";
             cout << "      SOLUCION ENCONTRADA\n";
             cout << "================================\n";
 
+            // usamos una pila para voltear el orden y mostrar del inicio al final
             stack<vector<vector<int>>> camino;
 
             NodoAStar* temp = actual;
 
-            while(temp != nullptr)
+            while (temp != nullptr)
             {
                 camino.push(
                     temp->estado
@@ -197,11 +210,11 @@ void SolucionadorAStar::resolver(
 
             int paso = 1;
 
-            while(!camino.empty())
+            while (!camino.empty())
             {
                 cout << "\nPaso "
-                     << paso++
-                     << endl;
+                    << paso++
+                    << endl;
 
                 mostrarEstado(
                     camino.top()
@@ -211,8 +224,8 @@ void SolucionadorAStar::resolver(
             }
 
             cout << "Movimientos: "
-                 << paso - 2
-                 << endl;
+                << paso - 2
+                << endl;
 
             return;
         }
@@ -222,7 +235,7 @@ void SolucionadorAStar::resolver(
                 actual->estado
             );
 
-        if(cerrados.count(clave))
+        if (cerrados.count(clave))
         {
             continue;
         }
@@ -234,12 +247,13 @@ void SolucionadorAStar::resolver(
                 actual->estado
             );
 
-        for(auto vecino : vecinos)
+        for (auto vecino : vecinos)
         {
             string claveVecino =
                 serializar(vecino);
 
-            if(cerrados.count(
+            // ignora estados ya visitados
+            if (cerrados.count(
                 claveVecino))
             {
                 continue;
